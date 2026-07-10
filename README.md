@@ -1,4 +1,4 @@
-## Azure-Functions-Consumir-Api
+## ⚙️ Azure-Functions-Consumir-Api
 Exemplo de consumo de API com Azure Functions e PowerShell.  
 
 #### 💬 Requisitos do Projeto
