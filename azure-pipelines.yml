@@ -1,0 +1,76 @@
+trigger:
+  - main
+
+variables:
+  # Nome da sua Function App criada no Portal do Azure
+  azureSubscription: 'Sua-Conexao-Assinatura-Azure'
+  functionAppName: 'function1'
+  vmImageName: 'windows-latest'
+  workingDirectory: '$(System.DefaultWorkingDirectory)'
+
+stages:
+- stage: Build
+  displayName: 'Build e Teste'
+  jobs:
+  - job: BuildJob
+    pool:
+      vmImage: $(vmImageName)
+    steps:
+    - task: UseDotNet@2
+      displayName: 'Instalar .NET SDK 8.x'
+      inputs:
+        version: '8.x'
+
+    - task: DotNetCoreCLI@2
+      displayName: 'Restaurar Pacotes Nuget'
+      inputs:
+        command: 'restore'
+        projects: '**/*.csproj'
+
+    - task: DotNetCoreCLI@2
+      displayName: 'Compilar Projeto (Build)'
+      inputs:
+        command: 'build'
+        projects: '**/*.csproj'
+        arguments: '--configuration Release'
+
+    - task: DotNetCoreCLI@2
+      displayName: 'Publicar Artefato (Publish)'
+      inputs:
+        command: 'publish'
+        arguments: '--configuration Release --output $(Build.ArtifactStagingDirectory)'
+        projects: '**/*.csproj'
+        publishWebProjects: false
+
+    - task: PublishBuildArtifacts@1
+      displayName: 'Salvar Artefato do Azure Pipeline'
+      inputs:
+        PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+        ArtifactName: 'drop'
+        publishLocation: 'Container'
+
+- stage: Deploy
+  displayName: 'Deploy no Azure'
+  dependsOn: Build
+  condition: succeeded()
+  jobs:
+  - job: DeployJob
+    pool:
+      vmImage: $(vmImageName)
+    steps:
+    - task: DownloadBuildArtifacts@0
+      displayName: 'Baixar Artefato Publicado'
+      inputs:
+        buildType: 'current'
+        downloadType: 'single'
+        artifactName: 'drop'
+        downloadPath: '$(System.ArtifactsDirectory)'
+
+    - task: AzureFunctionApp@2
+      displayName: 'Implantar Azure Function App'
+      inputs:
+        connectedServiceName: '$(azureSubscription)'
+        appType: 'functionApp'
+        appName: '$(functionAppName)'
+        package: '$(System.ArtifactsDirectory)/drop/**/*.zip'
+        deploymentMethod: 'zipDeploy'
