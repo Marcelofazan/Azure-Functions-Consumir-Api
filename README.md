@@ -16,7 +16,7 @@ Exemplo de consumo de API com Azure Functions e PowerShell.
 - Pressione **Windows + R** no teclado.
 - Digite **powershell_ise** e pressione **Enter**.
 
-Para iniciar o emulador abra o Powershell ou Prompt de Comando como Administrador e Digite : azurite
+Para iniciar o emulador abra o Powershell ou Prompt de Comando como Administrador e Digite : **azurite**
 
 
 #### 🧪 Executar Endpoints
