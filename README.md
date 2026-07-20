@@ -1,5 +1,5 @@
-## ⚙️ Azure-Functions-Consumir-Api
-Exemplo de consumir API com Triggers Azure Functions e PowerShell em C# .NET Core 
+## ⚙️ Azure-Functions-Consumir-Rest
+Exemplo de consumio REST com HTTP Trigger Azure Functions e PowerShell em C# .NET Core 
 
 #### 🎨 Aqui está uma demonstração do projeto
 <img width="700" height="350" alt="PowerShell" src="https://github.com/user-attachments/assets/89b5b650-805f-45c8-8b85-fd5d5c825ce0" />
